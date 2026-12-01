@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sigmagel Habit Tracker</title>
+<meta name="description" content="Sigmagel – a calm, minimalist habit tracker that works fully offline.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sigmagel">
+<style>
+:root{
+  --bg:#F4F1EA;--card:#FFFFFF;--text:#2F3A32;--muted:#7D867B;--accent:#7C9A7E;--accent-2:#5E7D61;--on-accent:#FFFFFF;
+  --soft:#E4ECE0;--border:#E9E4D9;--danger:#C0675A;
+  --hm1:#7C9A7E45;--hm2:#7C9A7E75;--hm3:#7C9A7EB0;--hm4:#7C9A7E;
+  --shadow:0 1px 2px rgba(40,40,30,.04),0 6px 18px rgba(40,40,30,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --nav-h:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 90px);-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font-family:inherit;color:inherit}
+#app{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px 0}
+h1{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.15;margin:0;letter-spacing:-.01em}
+h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;margin:26px 4px 10px}
+h3{font-family:var(--serif);font-size:22px;font-weight:600;margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:2px 2px 16px}
+.eyebrow{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-2);font-weight:800;margin-bottom:5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}.small{font-size:13.5px}.center{text-align:center}
+.icon-btn{width:40px;height:40px;flex:none;border-radius:12px;border:0;background:transparent;color:var(--text);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.icon-btn:active{background:var(--soft)}.icon-btn:disabled{opacity:.2}
+.round-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);color:var(--text)}
+.round-btn svg{width:20px;height:20px}
+.datenav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.dn-mid{text-align:center}.dn-l{font-weight:700}.dn-s{font-size:12.5px;color:var(--muted)}
+.link-btn{display:block;margin:8px auto 0;background:none;border:0;color:var(--accent-2);font-weight:700;font-size:14px;cursor:pointer;padding:4px 8px}
+.progress{display:flex;gap:16px;align-items:center;margin-top:14px}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring circle{transition:stroke-dashoffset .5s ease}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:19px}
+.p-title{font-weight:750;font-size:17px}
+.quote{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:15px;margin-top:5px;line-height:1.35}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px;margin:16px -2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--border);background:var(--card);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:650;cursor:pointer;color:var(--text)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.list{display:grid;gap:10px}
+@media (min-width:700px){.list.two{grid-template-columns:1fr 1fr}}
+.habit{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:10px;box-shadow:var(--shadow)}
+.habit.rest{opacity:.55}
+.h-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;font:inherit;cursor:pointer}
+.h-emoji{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:24px}
+.h-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.h-name{font-weight:680;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is-done .h-name{color:var(--muted)}
+.h-sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.check{width:44px;height:44px;flex:none;border-radius:50%;border:2.5px solid var(--hc);color:var(--hc);display:grid;place-items:center;font-weight:800;font-size:13px;cursor:pointer;transition:transform .12s,background .2s;padding:0}
+.check:active{transform:scale(.88)}
+.is-done .check{background:var(--hc)!important;color:#fff}
+.check svg{width:22px;height:22px}
+.mini{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0}
+.fab{position:fixed;right:max(18px,calc(50% - 342px));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);width:58px;height:58px;border-radius:20px;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer;z-index:15}
+.fab svg{width:26px;height:26px}
+.fab:active{transform:scale(.94)}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.4}
+.banner .bi{font-size:22px;line-height:1}
+.banner b{display:block;margin-bottom:2px}
+.banner .x{margin-left:auto;background:none;border:0;font-size:18px;color:var(--muted);cursor:pointer;padding:0 2px}
+.banner .btn{margin-top:8px;padding:9px 14px;width:auto;font-size:14px}
+.empty{text-align:center;padding:30px 16px}
+.empty .big{font-size:46px;margin-bottom:6px}
+.empty p{color:var(--muted);margin:6px 0 16px}
+/* nav */
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){#nav{background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}}
+#nav .in{display:flex;max-width:720px;margin:0 auto}
+#nav button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:650;padding:5px 0;cursor:pointer}
+#nav svg{width:24px;height:24px}
+#nav button.on{color:var(--accent-2)}
+#nav button.on svg{stroke-width:2.3}
+/* sheet */
+.sheet-wrap{position:fixed;inset:0;z-index:50}
+.sheet-wrap[hidden]{display:none}
+.overlay{position:absolute;inset:0;background:rgba(20,22,18,.38);opacity:0;transition:opacity .25s}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;padding:8px 18px calc(26px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.open .overlay{opacity:1}.open .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--border);margin:4px auto 12px}
+@media (min-width:700px){
+  .sheet{top:50%;bottom:auto;border-radius:26px;transform:translateY(-46%);opacity:0;transition:transform .25s,opacity .2s;max-height:88vh}
+  .open .sheet{transform:translateY(-50%);opacity:1}
+  .grab{display:none}
+}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+/* forms */
+.fl{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:18px 2px 8px;text-transform:uppercase;letter-spacing:.08em}
+.in{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.in:focus{border-color:var(--accent)}
+textarea.in{min-height:140px;resize:vertical;line-height:1.5}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emoji-grid button{aspect-ratio:1;border-radius:12px;border:1.5px solid transparent;background:var(--card);font-size:22px;cursor:pointer;padding:0}
+.emoji-grid button.on{border-color:var(--accent);background:var(--soft)}
+.swatches{display:flex;flex-wrap:wrap;gap:12px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--border);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2.5px var(--text)}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:10px;font-size:14px;font-weight:650;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.days{display:flex;gap:6px;margin-top:10px;justify-content:space-between}
+.days button{flex:1;max-width:46px;aspect-ratio:1;border-radius:50%;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;padding:0}
+.days button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.stepper{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px;margin-top:10px}
+.stepper button{width:42px;height:42px;border-radius:10px;border:0;background:var(--soft);font-size:22px;cursor:pointer}
+.stepper .v{flex:1;text-align:center;font-weight:700}
+.row{display:flex;gap:10px;align-items:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:16px;border:0;background:var(--accent);color:var(--on-accent);font-weight:750;font-size:16px;cursor:pointer;margin-top:12px}
+.btn:active{opacity:.85}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn.danger{background:var(--card);color:var(--danger);border:1px solid var(--border)}
+.btn.red{background:var(--danger);color:#fff}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 0;line-height:1.4}
+.tpl-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:14px;font-weight:600;text-align:left;cursor:pointer;min-width:0}
+.tpl span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpl.on{border-color:var(--accent);background:var(--soft)}
+/* stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:700px){.stat-grid.four{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.stat .v{font-size:26px;font-weight:700;font-family:var(--serif);line-height:1.1}
+.stat .k{font-size:12.5px;color:var(--muted);font-weight:650;margin-top:3px}
+.chart{width:100%;height:auto;display:block}
+.hb-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;cursor:pointer}
+.hb-row:last-child{border-bottom:0}
+.hb-row .h-emoji{width:38px;height:38px;font-size:19px;border-radius:12px}
+.pbar{height:7px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;border-radius:4px}
+.hm-wrap{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.hm{display:flex;gap:3px;width:max-content}
+.hm-col{display:flex;flex-direction:column;gap:3px}
+.hm-m{height:14px;font-size:10px;color:var(--muted);white-space:nowrap;width:12px;overflow:visible}
+.hm-c{display:block;width:12px;height:12px;border-radius:3px;background:var(--soft)}
+.hm-c.l1{background:var(--hm1)}.hm-c.l2{background:var(--hm2)}.hm-c.l3{background:var(--hm3)}.hm-c.l4{background:var(--hm4)}
+.hm-c.nd{opacity:.4}.hm-c.empty{background:transparent}
+.hm-legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:11px;color:var(--muted);margin-top:6px}
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head b{font-family:var(--serif);font-size:18px;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dw{font-size:11px;text-align:center;color:var(--muted);font-weight:800;padding-bottom:2px}
+.cal button{aspect-ratio:1;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:14px;font-weight:650;cursor:pointer;padding:0;color:var(--text)}
+.cal button.done{background:var(--cc);border-color:var(--cc);color:#fff}
+.cal button.part{background:var(--cc-soft)}
+.cal button.nd{opacity:.45;border-style:dashed}
+.cal button.fut{opacity:.3;cursor:default}
+.cal button.tod{box-shadow:inset 0 0 0 2px var(--text)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12.5px;font-weight:650;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--text)}
+/* prayer */
+.p-row{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer;text-align:left;font:inherit;--hc:var(--accent)}
+.p-row .pn{flex:1;font-weight:680;font-size:16.5px}
+.p-row.is-done .pn{color:var(--muted)}
+.p-row .check{width:38px;height:38px}
+.week-grid{display:grid;grid-template-columns:minmax(70px,1fr) repeat(7,minmax(26px,36px));gap:9px 4px;align-items:center;font-size:13.5px}
+.week-grid .wh{text-align:center;font-size:11px;font-weight:800;color:var(--muted)}
+.week-grid .wh.t{color:var(--accent-2)}
+.week-grid .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--soft);margin:auto}.dot.on{background:var(--accent)}
+.preset{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow);text-align:left;font:inherit;cursor:pointer;margin-bottom:10px}
+.preset .pe{font-size:28px;width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:none}
+.preset b{display:block}
+.edit-item{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+/* journal */
+.moods{display:flex;justify-content:space-between;gap:4px}
+.mood{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:16px;border:1.5px solid transparent;background:transparent;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.mood span{font-size:30px;line-height:1.1;filter:grayscale(.7);opacity:.65;transition:.15s}
+.mood.on{background:var(--soft);border-color:var(--accent);color:var(--text)}
+.mood.on span{filter:none;opacity:1;transform:scale(1.12)}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.mcal .c{aspect-ratio:1;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:17px;position:relative}
+.mcal .c small{position:absolute;top:2px;left:5px;font-size:9px;color:var(--muted);font-weight:700}
+.mcal .c.blank{background:transparent}
+.mcal .dw{font-size:11px;text-align:center;color:var(--muted);font-weight:800}
+.note-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:12px 0;font:inherit;cursor:pointer}
+.note-item:last-child{border-bottom:0}
+.note-item .nd{font-size:12.5px;color:var(--muted);font-weight:700}
+.note-item .nt{margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.saved{font-size:12px;color:var(--muted);text-align:right;margin-top:6px;min-height:16px}
+/* settings */
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme{border:2px solid var(--border);border-radius:16px;padding:8px;background:var(--card);cursor:pointer;font-size:13px;font-weight:650}
+.theme.on{border-color:var(--accent-2)}
+.theme .tp{height:38px;border-radius:10px;margin-bottom:6px;display:flex;overflow:hidden;border:1px solid rgba(0,0,0,.06)}
+.theme .tp i{flex:1}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.set-row:last-child{border-bottom:0}
+.set-row .h-emoji{width:36px;height:36px;font-size:18px;border-radius:11px}
+.set-row .grow{flex:1;min-width:0}
+.set-row .grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.sm-btn{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;cursor:pointer;color:var(--text)}
+.steps{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
+/* toast & confetti */
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 26px);transform:translate(-50%,16px);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:650;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-12px;width:8px;height:13px;border-radius:2px;z-index:95;pointer-events:none;animation:fall 1.7s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(760deg)}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}*{transition:none!important}}
+.welcome-logo{width:84px;height:84px;border-radius:22px;display:block;margin:6px auto 12px;box-shadow:var(--shadow)}
+</style>
+</head>
+<body>
+<div id="app"><main id="view"></main></div>
+
+<nav id="nav" aria-label="Main">
+  <div class="in">
+    <button data-action="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.2 9.6"/></svg>Today</button>
+    <button data-action="tab" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Progress</button>
+    <button data-action="tab" data-tab="prayer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 5v3M5.2 9.2l1.9 1.9M18.8 9.2l-1.9 1.9"/></svg>Prayer</button>
+    <button data-action="tab" data-tab="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v14.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H19M9 8h6"/></svg>Journal</button>
+    <button data-action="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Settings</button>
+  </div>
+</nav>
+
+<div id="sheetWrap" class="sheet-wrap" hidden>
+  <div class="overlay" data-action="close-sheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------------- constants ---------------- */
+var KEY = 'sigmagel_v1';
+var THEMES = {
+  sage:      { name:'Sage',       v:{bg:'#F4F1EA',card:'#FFFFFF',text:'#2F3A32',muted:'#7D867B',accent:'#7C9A7E','accent-2':'#56755A','on-accent':'#FFFFFF',soft:'#E4ECE0',border:'#E9E4D9'} },
+  blush:     { name:'Blush',      v:{bg:'#FBF3F1',card:'#FFFFFF',text:'#3D2E30',muted:'#8E7A7C',accent:'#D48C95','accent-2':'#B0616C','on-accent':'#FFFFFF',soft:'#F7E1E3',border:'#F0E2DF'} },
+  lavender:  { name:'Lavender',   v:{bg:'#F5F3FA',card:'#FFFFFF',text:'#322E40',muted:'#847F95',accent:'#9B8BC7','accent-2':'#7462A8','on-accent':'#FFFFFF',soft:'#E9E4F5',border:'#E6E2EF'} },
+  ocean:     { name:'Ocean',      v:{bg:'#F1F5F7',card:'#FFFFFF',text:'#23343D',muted:'#728690',accent:'#5B9BB5','accent-2':'#3A7894','on-accent':'#FFFFFF',soft:'#DDEBF1',border:'#E0E8EC'} },
+  terracotta:{ name:'Terracotta', v:{bg:'#F7F0E8',card:'#FFFDFA',text:'#3E2C22',muted:'#8E7A6C',accent:'#C47A57','accent-2':'#A2593A','on-accent':'#FFFFFF',soft:'#F1DFD2',border:'#EBDDCF'} },
+  midnight:  { name:'Midnight', dark:true, v:{bg:'#14181A',card:'#1E2427',text:'#E8ECE8',muted:'#97A29A',accent:'#8FB592','accent-2':'#A9CDAB','on-accent':'#13201A',soft:'#29322C',border:'#2B3236'} }
+};
+var COLORS = ['#7C9A7E','#6FA8A0','#5B9BB5','#7F8FA6','#9B8BC7','#D48C95','#B5838D','#C47A57','#D9A84E','#8D9F5A'];
+var EMOJIS = ['💧','🚶','🏃','🏋️','🧘','🚴','📚','✍️','🥗','🍎','💤','☀️','🌙','🧴','🦷','💊','🙏','📖','🎯','💰','🧹','🌱','🎨','🎵','💻','📵','☕','🚭','🍬','😊','❤️','🧠','📝','🗣️','🐾','🌸','⭐','🔥','🛁','👟'];
+var CATEGORIES = ['Health','Fitness','Mind','Self-care','Study','Work','Faith','Home','Finance','Other'];
+var TEMPLATES = [
+  {name:'Drink water',emoji:'💧',category:'Health',target:8,color:'#5B9BB5'},
+  {name:'Morning walk',emoji:'🚶',category:'Fitness',color:'#7C9A7E'},
+  {name:'Exercise',emoji:'🏋️',category:'Fitness',color:'#C47A57'},
+  {name:'Read 10 pages',emoji:'📚',category:'Study',color:'#9B8BC7'},
+  {name:'Meditate',emoji:'🧘',category:'Mind',color:'#6FA8A0'},
+  {name:'Journal',emoji:'✍️',category:'Mind',color:'#B5838D'},
+  {name:'Sleep by 11 pm',emoji:'💤',category:'Health',color:'#7F8FA6'},
+  {name:'Eat fruits & veggies',emoji:'🥗',category:'Health',color:'#8D9F5A'},
+  {name:'Skincare routine',emoji:'🧴',category:'Self-care',color:'#D48C95'},
+  {name:'Take vitamins',emoji:'💊',category:'Health',color:'#D9A84E'},
+  {name:'No phone first hour',emoji:'📵',category:'Mind',color:'#7F8FA6'},
+  {name:'Tidy up 10 min',emoji:'🧹',category:'Home',color:'#C47A57'},
+  {name:'Track spending',emoji:'💰',category:'Finance',color:'#8D9F5A'},
+  {name:'Gratitude list',emoji:'🌸',category:'Mind',color:'#D48C95'},
+  {name:'Learn something new',emoji:'🧠',category:'Study',color:'#9B8BC7'},
+  {name:'No sugar',emoji:'🍬',category:'Health',color:'#B5838D'}
+];
+var PRAYER_PRESETS = [
+  {id:'salah',    title:'5 Daily Prayers',        sub:'Fajr, Dhuhr, Asr, Maghrib, Isha',                 emoji:'🕌', items:['Fajr','Dhuhr','Asr','Maghrib','Isha']},
+  {id:'christian',title:'Prayer & Bible',          sub:'Morning prayer, Bible reading, Evening prayer',   emoji:'✝️', items:['Morning prayer','Bible reading','Evening prayer']},
+  {id:'simple',   title:'Morning & Evening',       sub:'A simple twice-a-day prayer routine',             emoji:'🌅', items:['Morning prayer','Evening prayer']},
+  {id:'mindful',  title:'Meditation & Gratitude',  sub:'A spiritual, non-religious daily practice',       emoji:'🪷', items:['Meditation','Gratitude','Reflection']},
+  {id:'custom',   title:'Create my own',           sub:'Start with an empty list and name your own',      emoji:'✨', items:['My prayer']}
+];
+var MOODS = [{v:1,e:'😞',l:'Awful'},{v:2,e:'😕',l:'Low'},{v:3,e:'😐',l:'Okay'},{v:4,e:'🙂',l:'Good'},{v:5,e:'😄',l:'Great'}];
+var QUOTES = [
+  'Small steps every day add up to big changes.','You don\u2019t have to be perfect, just consistent.','Progress, not perfection.',
+  'Show up for yourself today.','One good day at a time.','Your future self will thank you for today.',
+  'Done is better than perfect.','Missed a day? Begin again \u2014 that\u2019s the real habit.','Tiny habits, big results.',
+  'Be gentle with yourself and keep going.','The next best time to start is right now.','What you do daily matters more than what you do once in a while.',
+  'Make it easy, make it a habit.','You are building a life you love, one check at a time.','Rest is part of the routine too.',
+  'Keep the streak alive \u2014 even a small win counts.','Each check mark is proof of who you\u2019re becoming.','Slow progress is still progress.',
+  'Today is a fresh page.','Consistency beats intensity.','Start small. Stay steady. Grow strong.','Your habits shape your days, and your days shape your life.',
+  'Trust the quiet power of routine.','Be proud of how far you\u2019ve come.','Focus only on the next small step.','You\u2019ve got this \u2014 one habit at a time.',
+  'Calm mind, steady habits, happy heart.','Choose growth today.','A little better every day.','Celebrate the small wins.','Little by little becomes a lot.'
+];
+var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var ICS_DAYS = ['SU','MO','TU','WE','TH','FR','SA'];
+var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
+var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+
+/* ---------------- helpers ---------------- */
+var $ = function (s) { return document.querySelector(s); };
+var view = $('#view');
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function fmt(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function todayStr() { return fmt(new Date()); }
+function today0() { return parse(todayStr()); }
+function weekStart(d) { var ws = S.settings.weekStart; var diff = (d.getDay() - ws + 7) % 7; return addDays(d, -diff); }
+function monthEnd(d) { return new Date(d.getFullYear(), d.getMonth() + 1, 0); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmtTime(t) { if (!t) return ''; var p = t.split(':'); var h = +p[0]; var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + p[1] + ' ' + ap; }
+function shortDate(d) { return MON[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); }
+function longDate(d) { return DOW[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+function dayOfYear(d) { return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); }
+var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function isStandalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function weekOrder() { var o = []; for (var i = 0; i < 7; i++) o.push((S.settings.weekStart + i) % 7); return o; }
+
+/* ---------------- state ---------------- */
+function defaults() {
+  return { v: 1,
+    settings: { name: '', theme: 'sage', weekStart: 1, onboarded: false, installHintHidden: false },
+    habits: [], logs: {},
+    prayer: { items: [], since: null, logs: {} },
+    journal: {} };
+}
+function merge(d) {
+  var b = defaults();
+  var out = Object.assign({}, b, d);
+  out.settings = Object.assign({}, b.settings, d.settings || {});
+  out.prayer = Object.assign({}, b.prayer, d.prayer || {});
+  out.habits = Array.isArray(d.habits) ? d.habits : [];
+  out.logs = d.logs || {}; out.journal = d.journal || {};
+  return out;
+}
+function load() {
+  try { var r = localStorage.getItem(KEY); if (r) return merge(JSON.parse(r)); } catch (e) {}
+  return defaults();
+}
+var S = load();
+var memo = {};
+function save() {
+  memo = {};
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('Could not save. Your device storage may be full.'); }
+}
+
+/* UI state */
+var tab = 'today', sel = todayStr(), lastToday = todayStr(), filter = 'All', statsRange = 'week';
+var sheetMode = null, detail = null, form = null, confirmData = null, pEdit = null, onbSel = null, onbName = '';
+var deferredPrompt = null;
+
+/* ---------------- habit logic ---------------- */
+function active() { return S.habits.filter(function (h) { return !h.archived; }).sort(function (a, b) { return a.order - b.order; }); }
+function byId(id) { for (var i = 0; i < S.habits.length; i++) if (S.habits[i].id === id) return S.habits[i]; return null; }
+function cnt(h, ds) { var l = S.logs[ds]; return (l && l[h.id]) || 0; }
+function done(h, ds) { return cnt(h, ds) >= (h.target || 1); }
+function isDue(h, d) { return h.freq.type === 'days' ? h.freq.days.indexOf(d.getDay()) > -1 : true; }
+function hStart(h) {
+  var k = 's' + h.id; if (memo[k]) return memo[k];
+  var s = h.created;
+  for (var ds in S.logs) if (ds < s && S.logs[ds][h.id]) s = ds;
+  return (memo[k] = s);
+}
+function setCount(h, ds, n) {
+  n = Math.max(0, Math.min(n, 99));
+  if (!S.logs[ds]) S.logs[ds] = {};
+  if (n) S.logs[ds][h.id] = n; else { delete S.logs[ds][h.id]; if (!Object.keys(S.logs[ds]).length) delete S.logs[ds]; }
+  save();
+}
+function weekDone(h, d) { var ws = weekStart(d), c = 0; for (var i = 0; i < 7; i++) if (done(h, fmt(addDays(ws, i)))) c++; return c; }
+function streaks(h) {
+  var k = 'k' + h.id; if (memo[k]) return memo[k];
+  var t = today0(), ts = fmt(t), start = parse(hStart(h)), cur = 0, best = 0, d;
+  if (h.freq.type === 'weekly') {
+    var cw = fmt(weekStart(t));
+    for (d = weekStart(start); d <= t; d = addDays(d, 7)) {
+      if (weekDone(h, d) >= h.freq.times) { cur++; if (cur > best) best = cur; }
+      else if (fmt(d) !== cw) cur = 0;
+    }
+    return (memo[k] = { cur: cur, best: best, unit: 'week' });
+  }
+  for (d = start; d <= t; d = addDays(d, 1)) {
+    if (!isDue(h, d)) continue;
+    var s = fmt(d);
+    if (done(h, s)) { cur++; if (cur > best) best = cur; }
+    else if (s !== ts) cur = 0;
+  }
+  return (memo[k] = { cur: cur, best: best, unit: 'day' });
+}
+function rate(h, from, to) {
+  var hs = parse(hStart(h)), t = today0(), dn = 0, due = 0, d;
+  if (from < hs) from = hs; if (to > t) to = t;
+  if (from > to) return { dn: 0, due: 0, pct: 0 };
+  if (h.freq.type === 'weekly') {
+    for (var w = weekStart(from); w <= to; w = addDays(w, 7)) {
+      var c = 0, days = 0;
+      for (var i = 0; i < 7; i++) { d = addDays(w, i); if (d < from || d > to) continue; days++; if (done(h, fmt(d))) c++; }
+      var goal = Math.min(h.freq.times, days); due += goal; dn += Math.min(c, goal);
+    }
+  } else {
+    for (d = new Date(from); d <= to; d = addDays(d, 1)) { if (!isDue(h, d)) continue; due++; if (done(h, fmt(d))) dn++; }
+  }
+  return { dn: dn, due: due, pct: due ? Math.round(dn / due * 100) : 0 };
+}
+function dayScore(ds) {
+  var d = parse(ds), due = 0, dn = 0;
+  active().forEach(function (h) {
+    if (hStart(h) > ds) return;
+    if (h.freq.type === 'weekly') { if (done(h, ds)) { due++; dn++; } return; }
+    if (!isDue(h, d)) return;
+    due++; if (done(h, ds)) dn++;
+  });
+  return { due: due, dn: dn, pct: due ? dn / due : 0 };
+}
+function freqLabel(h) {
+  if (h.freq.type === 'weekly') return h.freq.times + '\u00d7 a week';
+  if (h.freq.type === 'days') {
+    var d = h.freq.days.slice().sort();
+    if (d.length === 7) return 'Every day';
+    if (d.join() === '1,2,3,4,5') return 'Weekdays';
+    if (d.join() === '0,6') return 'Weekends';
+    return weekOrder().filter(function (x) { return d.indexOf(x) > -1; }).map(function (x) { return DOW[x]; }).join(', ');
+  }
+  return 'Every day';
+}
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+/* ---------------- theme ---------------- */
+function applyTheme() {
+  var t = THEMES[S.settings.theme] || THEMES.sage, r = document.documentElement.style;
+  for (var k in t.v) r.setProperty('--' + k, t.v[k]);
+  var a = t.v.accent;
+  r.setProperty('--hm1', a + '45'); r.setProperty('--hm2', a + '78'); r.setProperty('--hm3', a + 'B5'); r.setProperty('--hm4', a);
+  r.setProperty('color-scheme', t.dark ? 'dark' : 'light');
+  var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.v.bg);
+}
+
+/* ---------------- shared components ---------------- */
+function dateNav() {
+  var d = parse(sel), isT = sel === todayStr();
+  var lbl = isT ? 'Today' : (sel === fmt(addDays(today0(), -1)) ? 'Yesterday' : DOW[d.getDay()] + ', ' + shortDate(d));
+  return '<div class="datenav"><button class="icon-btn" data-action="day" data-n="-1" aria-label="Previous day">\u2039</button>' +
+    '<div class="dn-mid"><div class="dn-l">' + lbl + '</div><div class="dn-s">' + longDate(d) + '</div></div>' +
+    '<button class="icon-btn" data-action="day" data-n="1" aria-label="Next day"' + (isT ? ' disabled' : '') + '>\u203a</button></div>' +
+    (isT ? '' : '<button class="link-btn" data-action="goto-today">Back to today</button>');
+}
+function header(title, eyebrow, right) {
+  return '<header class="top"><div><div class="eyebrow">' + (eyebrow || 'Sigmagel') + '</div><h1>' + title + '</h1></div>' + (right || '') + '</header>';
+}
+function ring(p, size, color) {
+  var r = 34, c = 2 * Math.PI * r;
+  return '<div class="ring" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 84 84" width="' + size + '" height="' + size + '">' +
+    '<circle cx="42" cy="42" r="' + r + '" fill="none" stroke="var(--soft)" stroke-width="9"/>' +
+    '<circle cx="42" cy="42" r="' + r + '" fill="none" stroke="' + (color || 'var(--accent)') + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(1) + '"/></svg>' +
+    '<div class="num">' + Math.round(p * 100) + '%</div></div>';
+}
+function heatmap(levelFn, style) {
+  var end = today0(), start = weekStart(addDays(end, -364)), cols = '';
+  for (var w = start; w <= end; w = addDays(w, 7)) {
+    var lab = '', cells = '';
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(w, i);
+      if (d.getDate() === 1) lab = MON[d.getMonth()].slice(0, 3);
+      cells += d > end ? '<i class="hm-c empty"></i>' : '<i class="hm-c ' + levelFn(d) + '"></i>';
+    }
+    cols += '<div class="hm-col"><div class="hm-m">' + lab + '</div>' + cells + '</div>';
+  }
+  return '<div style="' + (style || '') + '"><div class="hm-wrap"><div class="hm">' + cols + '</div></div>' +
+    '<div class="hm-legend">Less <i class="hm-c"></i><i class="hm-c l1"></i><i class="hm-c l2"></i><i class="hm-c l3"></i><i class="hm-c l4"></i> More</div></div>';
+}
+function barChart(vals, labels, every) {
+  var n = vals.length, W = 340, H = 150, top = 10, base = H - 22, gap = n > 20 ? 2 : (n > 10 ? 5 : 10);
+  var bw = (W - gap * (n - 1)) / n, s = '';
+  for (var i = 0; i < n; i++) {
+    var x = i * (bw + gap), v = vals[i];
+    var h = v == null ? 3 : Math.max(3, v * (base - top));
+    s += '<rect x="' + x.toFixed(1) + '" y="' + (base - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(6, bw / 2).toFixed(1) + '" fill="' + (v == null ? 'var(--soft)' : 'var(--accent)') + '" opacity="' + (v == null ? 1 : (0.35 + 0.65 * v).toFixed(2)) + '"/>';
+    if (!every || i % every === 0 || i === n - 1) s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="inherit">' + labels[i] + '</text>';
+  }
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Completion chart">' +
+    '<line x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '" stroke="var(--border)"/>' + s + '</svg>';
+}
+function installBanner() {
+  if (isStandalone() || S.settings.installHintHidden) return '';
+  if (isIOS) return '<div class="banner"><div class="bi">📲</div><div><b>Install Sigmagel on your Home Screen</b>Tap the <b style="display:inline">Share</b> button in Safari, then <b style="display:inline">\u201cAdd to Home Screen\u201d</b>. It then works offline and keeps your data safe.</div><button class="x" data-action="hide-install" aria-label="Dismiss">\u00d7</button></div>';
+  if (deferredPrompt) return '<div class="banner"><div class="bi">📲</div><div><b>Install Sigmagel as an app</b>Works offline, opens full-screen, and keeps your data safe.<br><button class="btn" data-action="install">Install app</button></div><button class="x" data-action="hide-install" aria-label="Dismiss">\u00d7</button></div>';
+  return '';
+}
+
+/* ---------------- TODAY ---------------- */
+function habitRow(h, due) {
+  var c = cnt(h, sel), t = h.target || 1, ok = c >= t, st = streaks(h), sub = [];
+  if (h.freq.type === 'weekly') sub.push(weekDone(h, parse(sel)) + '/' + h.freq.times + ' this week');
+  if (t > 1) sub.push(c + '/' + t + ' today');
+  if (st.cur > 0) sub.push('🔥 ' + plural(st.cur, st.unit));
+  else if (h.freq.type !== 'weekly') sub.push(due ? freqLabel(h) : 'Rest day');
+  if (h.reminder) sub.push('⏰ ' + fmtTime(h.reminder));
+  var p = Math.min(c / t, 1);
+  var bg = (t > 1 && !ok) ? 'background:conic-gradient(' + h.color + '55 ' + (p * 360) + 'deg, transparent 0)' : '';
+  return '<div class="habit ' + (ok ? 'is-done ' : '') + (due ? '' : 'rest') + '" style="--hc:' + h.color + '">' +
+    '<button class="h-main" data-action="open-habit" data-id="' + h.id + '"><span class="h-emoji" style="background:' + h.color + '22">' + esc(h.emoji) + '</span>' +
+    '<span class="h-txt"><span class="h-name">' + esc(h.name) + '</span><span class="h-sub">' + esc(sub.join(' \u00b7 ')) + '</span></span></button>' +
+    (t > 1 && c > 0 && !ok ? '<button class="mini" data-action="dec" data-id="' + h.id + '" aria-label="Remove one">\u2212</button>' : '') +
+    '<button class="check" data-action="tick" data-id="' + h.id + '" aria-label="' + (ok ? 'Mark not done' : 'Mark done') + '" style="' + bg + '">' + (ok ? CHECK : (t > 1 ? c : '')) + '</button></div>';
+}
+function vToday() {
+  var hs = active(), d = parse(sel), hr = new Date().getHours();
+  var greet = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  var html = header(greet + (S.settings.name ? ', ' + esc(S.settings.name) : ''), 'Sigmagel', '<button class="round-btn" data-action="tab" data-tab="settings" aria-label="Settings">' + GEAR + '</button>');
+  html += installBanner() + dateNav();
+  if (!hs.length) {
+    return html + '<div class="card empty" style="margin-top:16px"><div class="big">🌱</div><h3>Start your first habit</h3><p>Pick something small you\u2019d like to do every day.</p><button class="btn" data-action="add-habit">' + PLUS.replace('<svg', '<svg width="20" height="20"') + ' Add a habit</button></div>';
+  }
+  var sc = dayScore(sel), q = QUOTES[dayOfYear(d) % QUOTES.length];
+  html += '<div class="card progress">' + ring(sc.pct, 84) + '<div style="min-width:0"><div class="p-title">' +
+    (sc.due === 0 ? 'A calm day' : sc.dn === sc.due ? 'All done! 🎉' : sc.dn + ' of ' + sc.due + ' done') + '</div><div class="quote">\u201c' + q + '\u201d</div></div></div>';
+  if (sel === todayStr()) {
+    var now = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+    var waiting = hs.filter(function (h) { return h.reminder && h.reminder <= now && !done(h, sel) && (h.freq.type === 'weekly' ? weekDone(h, d) < h.freq.times : isDue(h, d)); });
+    if (waiting.length) html += '<div class="banner" style="margin:14px 0 0"><div class="bi">⏰</div><div><b>Reminder</b>' + esc(waiting.map(function (h) { return h.emoji + ' ' + h.name; }).join(', ')) + (waiting.length === 1 ? ' is' : ' are') + ' waiting for you.</div></div>';
+  }
+  var cats = []; hs.forEach(function (h) { if (cats.indexOf(h.category) < 0) cats.push(h.category); });
+  if (cats.length > 1) {
+    if (filter !== 'All' && cats.indexOf(filter) < 0) filter = 'All';
+    html += '<div class="chips">' + ['All'].concat(cats).map(function (c) { return '<button class="chip' + (filter === c ? ' on' : '') + '" data-action="filter" data-v="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+  } else { filter = 'All'; html += '<div style="height:16px"></div>'; }
+  var shown = hs.filter(function (h) { return filter === 'All' || h.category === filter; });
+  var due = shown.filter(function (h) { return isDue(h, d); }), rest = shown.filter(function (h) { return !isDue(h, d); });
+  html += '<div class="list two">' + due.map(function (h) { return habitRow(h, true); }).join('') + '</div>';
+  if (rest.length) html += '<h2>Not scheduled today</h2><div class="list two">' + rest.map(function (h) { return habitRow(h, false); }).join('') + '</div>';
+  html += '<button class="fab" data-action="add-habit" aria-label="Add habit">' + PLUS + '</button>';
+  return html;
+}
+
+/* ---------------- PROGRESS ---------------- */
+function rangeDates() {
+  var t = today0();
+  if (statsRange === 'week') { var a = weekStart(t); return [a, addDays(a, 6)]; }
+  if (statsRange === 'month') return [new Date(t.getFullYear(), t.getMonth(), 1), monthEnd(t)];
+  return [new Date(t.getFullYear(), 0, 1), new Date(t.getFullYear(), 11, 31)];
+}
+function vStats() {
+  var hs = active(), html = header('Your progress', 'Sigmagel');
+  html += '<div class="seg">' + [['week', 'Week'], ['month', 'Month'], ['year', 'Year']].map(function (x) { return '<button class="' + (statsRange === x[0] ? 'on' : '') + '" data-action="stats-range" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  if (!hs.length) return html + '<div class="card empty" style="margin-top:16px"><div class="big">📊</div><h3>No data yet</h3><p>Add a habit and check it off to see your progress here.</p><button class="btn" data-action="add-habit">Add a habit</button></div>';
+  var rd = rangeDates(), from = rd[0], to = rd[1], t = today0(), dn = 0, due = 0, checks = 0, perfect = 0, d;
+  hs.forEach(function (h) { var r = rate(h, from, to); dn += r.dn; due += r.due; });
+  for (d = new Date(from); d <= to && d <= t; d = addDays(d, 1)) {
+    var ds = fmt(d), sc = dayScore(ds); if (sc.due && sc.dn === sc.due) perfect++;
+    hs.forEach(function (h) { if (done(h, ds)) checks++; });
+  }
+  var bestH = null, bestS = 0; hs.forEach(function (h) { var s = streaks(h); if (s.cur > bestS) { bestS = s.cur; bestH = h; } });
+  var lbl = statsRange === 'year' ? String(from.getFullYear()) : shortDate(from) + ' \u2013 ' + shortDate(to);
+  html += '<h2>' + lbl + '</h2><div class="stat-grid four">' +
+    '<div class="stat"><div class="v">' + (due ? Math.round(dn / due * 100) : 0) + '%</div><div class="k">Completion</div></div>' +
+    '<div class="stat"><div class="v">🔥 ' + bestS + '</div><div class="k">' + (bestH ? 'Top streak \u00b7 ' + esc(bestH.name) : 'Top streak') + '</div></div>' +
+    '<div class="stat"><div class="v">' + checks + '</div><div class="k">Check-ins</div></div>' +
+    '<div class="stat"><div class="v">' + perfect + '</div><div class="k">Perfect days</div></div></div>';
+  var vals = [], labels = [], every = 0;
+  if (statsRange === 'year') {
+    for (var m = 0; m < 12; m++) {
+      var ms = new Date(from.getFullYear(), m, 1);
+      if (ms > t) { vals.push(null); } else { var a = 0, b = 0; hs.forEach(function (h) { var r = rate(h, ms, monthEnd(ms)); a += r.dn; b += r.due; }); vals.push(b ? a / b : 0); }
+      labels.push(MON[m][0]);
+    }
+  } else {
+    for (d = new Date(from); d <= to; d = addDays(d, 1)) {
+      vals.push(d > t ? null : dayScore(fmt(d)).pct);
+      labels.push(statsRange === 'week' ? DOW[d.getDay()] : d.getDate());
+    }
+    if (statsRange === 'month') every = 5;
+  }
+  html += '<h2>Daily completion</h2><div class="card">' + barChart(vals, labels, every) + '</div>';
+  html += '<h2>Last 12 months</h2><div class="card">' + heatmap(function (d) {
+    var sc = dayScore(fmt(d)); if (!sc.due) return 'l0';
+    var p = sc.pct; return p === 0 ? 'l0' : p < .34 ? 'l1' : p < .67 ? 'l2' : p < 1 ? 'l3' : 'l4';
+  }) + '</div>';
+  html += '<h2>By habit</h2><div class="card" style="padding:4px 16px">' + hs.map(function (h) {
+    var r = rate(h, from, to), s = streaks(h);
+    return '<button class="hb-row" data-action="open-habit" data-id="' + h.id + '"><span class="h-emoji" style="background:' + h.color + '22">' + esc(h.emoji) + '</span>' +
+      '<span style="flex:1;min-width:0"><span class="row" style="justify-content:space-between"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(h.name) + '</b><span class="small muted" style="flex:none">' + r.pct + '%</span></span>' +
+      '<div class="pbar"><i style="width:' + r.pct + '%;background:' + h.color + '"></i></div>' +
+      '<span class="small muted">🔥 ' + plural(s.cur, s.unit) + ' \u00b7 best ' + s.best + '</span></span></button>';
+  }).join('') + '</div>';
+  return html;
+}
+
+/* ---------------- PRAYER ---------------- */
+function pDone(ds, id) { var l = S.prayer.logs[ds]; return !!(l && l[id]); }
+function pDayCount(ds) { var c = 0; S.prayer.items.forEach(function (it) { if (pDone(ds, it.id)) c++; }); return c; }
+function vPrayer() {
+  var P = S.prayer;
+  if (!P.items.length) {
+    return header('Prayer Tracker', 'Sigmagel') +
+      '<p class="muted" style="margin:-4px 4px 16px">Build a steady prayer or reflection routine. Choose a starting point \u2014 you can rename or change everything later.</p>' +
+      PRAYER_PRESETS.map(function (p) { return '<button class="preset" data-action="p-preset" data-id="' + p.id + '"><span class="pe">' + p.emoji + '</span><span><b>' + p.title + '</b><span class="small muted">' + p.sub + '</span></span></button>'; }).join('');
+  }
+  var html = header('Prayer Tracker', 'Sigmagel', '<button class="round-btn" data-action="p-edit" aria-label="Edit prayers">' + PEN + '</button>');
+  html += dateNav();
+  var n = pDayCount(sel), tot = P.items.length;
+  html += '<div class="card progress">' + ring(tot ? n / tot : 0, 76) + '<div><div class="p-title">' + (n === tot ? 'All complete 🤍' : n + ' of ' + tot + ' complete') + '</div><div class="quote">' + (n === tot ? 'Peace and gratitude for today.' : 'Every moment of devotion counts.') + '</div></div></div>';
+  html += '<div class="list" style="margin-top:14px">' + P.items.map(function (it) {
+    var ok = pDone(sel, it.id);
+    return '<button class="p-row' + (ok ? ' is-done' : '') + '" data-action="p-tick" data-id="' + it.id + '"><span class="pn">' + esc(it.name) + '</span><span class="check" style="' + (ok ? 'background:var(--accent);border-color:var(--accent);color:var(--on-accent)' : 'border-color:var(--accent)') + '">' + (ok ? CHECK : '') + '</span></button>';
+  }).join('') + '</div>';
+  // week grid
+  var ws = weekStart(parse(sel)), ts = todayStr();
+  var g = '<div></div>';
+  for (var i = 0; i < 7; i++) { var dd = addDays(ws, i); g += '<div class="wh' + (fmt(dd) === ts ? ' t' : '') + '">' + DOW[dd.getDay()].slice(0, 2) + '<br>' + dd.getDate() + '</div>'; }
+  P.items.forEach(function (it) {
+    g += '<div class="nm">' + esc(it.name) + '</div>';
+    for (var i = 0; i < 7; i++) { var ds = fmt(addDays(ws, i)); g += '<div class="dot' + (pDone(ds, it.id) ? ' on' : '') + '"></div>'; }
+  });
+  html += '<h2>This week</h2><div class="card"><div class="week-grid">' + g + '</div></div>';
+  // stats
+  var t = today0(), since = P.since ? parse(P.since) : t, ms = new Date(t.getFullYear(), t.getMonth(), 1), a = 0, b = 0, d;
+  for (var k in P.logs) if (parse(k) < since) since = parse(k);
+  for (d = ms < since ? since : ms; d <= t; d = addDays(d, 1)) { b += tot; a += pDayCount(fmt(d)); }
+  var cur = 0, best = 0;
+  for (d = new Date(since); d <= t; d = addDays(d, 1)) { var s = fmt(d); if (tot && pDayCount(s) === tot) { cur++; if (cur > best) best = cur; } else if (s !== ts) cur = 0; }
+  html += '<h2>' + MON[t.getMonth()] + '</h2><div class="stat-grid"><div class="stat"><div class="v">' + (b ? Math.round(a / b * 100) : 0) + '%</div><div class="k">This month</div></div>' +
+    '<div class="stat"><div class="v">🔥 ' + cur + '</div><div class="k">Full-day streak \u00b7 best ' + best + '</div></div></div>';
+  html += '<h2>Last 12 months</h2><div class="card">' + heatmap(function (d) {
+    var c = pDayCount(fmt(d)); if (!c) return 'l0'; var p = c / tot; return p < .34 ? 'l1' : p < .67 ? 'l2' : p < 1 ? 'l3' : 'l4';
+  }) + '</div>';
+  return html;
+}
+
+/* ---------------- JOURNAL ---------------- */
+function vJournal() {
+  var j = S.journal[sel] || {}, html = header('Mood & Journal', 'Sigmagel') + dateNav();
+  html += '<h2>How are you feeling?</h2><div class="card"><div class="moods">' + MOODS.map(function (m) {
+    return '<button class="mood' + (j.mood === m.v ? ' on' : '') + '" data-action="mood" data-v="' + m.v + '"><span>' + m.e + '</span>' + m.l + '</button>';
+  }).join('') + '</div></div>';
+  html += '<h2>Notes</h2><textarea class="in" data-input="note" placeholder="Write a few thoughts about your day\u2026 What went well? What are you grateful for?">' + esc(j.note || '') + '</textarea><div class="saved" id="savedNote"></div>';
+  var d = parse(sel), ms = new Date(d.getFullYear(), d.getMonth(), 1), me = monthEnd(d), counts = [0, 0, 0, 0, 0, 0];
+  var g = weekOrder().map(function (x) { return '<div class="dw">' + DOW[x].slice(0, 2) + '</div>'; }).join('');
+  var lead = (ms.getDay() - S.settings.weekStart + 7) % 7;
+  for (var i = 0; i < lead; i++) g += '<div class="c blank"></div>';
+  for (var x = new Date(ms); x <= me; x = addDays(x, 1)) {
+    var e = S.journal[fmt(x)], mo = e && e.mood ? MOODS[e.mood - 1] : null; if (mo) counts[mo.v]++;
+    g += '<div class="c"><small>' + x.getDate() + '</small>' + (mo ? mo.e : '') + '</div>';
+  }
+  html += '<h2>' + MON[d.getMonth()] + ' moods</h2><div class="card"><div class="mcal">' + g + '</div>' +
+    '<div class="tags" style="margin-top:12px">' + MOODS.slice().reverse().map(function (m) { return '<span class="tag">' + m.e + ' ' + counts[m.v] + '</span>'; }).join('') + '</div></div>';
+  var notes = Object.keys(S.journal).filter(function (k) { return S.journal[k].note; }).sort().reverse().slice(0, 12);
+  if (notes.length) html += '<h2>Recent entries</h2><div class="card" style="padding:4px 16px">' + notes.map(function (k) {
+    var e = S.journal[k]; return '<button class="note-item" data-action="goto-date" data-ds="' + k + '"><div class="nd">' + (e.mood ? MOODS[e.mood - 1].e + ' ' : '') + longDate(parse(k)) + '</div><div class="nt">' + esc(e.note) + '</div></button>';
+  }).join('') + '</div>';
+  return html;
+}
+
+/* ---------------- SETTINGS ---------------- */
+function vSettings() {
+  var html = header('Settings', 'Sigmagel');
+  html += '<h2>Your name</h2><input class="in" data-input="name" maxlength="24" placeholder="What should we call you?" value="' + esc(S.settings.name) + '">';
+  html += '<h2>Theme</h2><div class="themes">' + Object.keys(THEMES).map(function (k) {
+    var t = THEMES[k].v; return '<button class="theme' + (S.settings.theme === k ? ' on' : '') + '" data-action="theme" data-v="' + k + '"><div class="tp"><i style="background:' + t.bg + '"></i><i style="background:' + t.soft + '"></i><i style="background:' + t.accent + '"></i></div>' + THEMES[k].name + '</button>';
+  }).join('') + '</div>';
+  html += '<h2>Week starts on</h2><div class="seg"><button class="' + (S.settings.weekStart === 1 ? 'on' : '') + '" data-action="weekstart" data-v="1">Monday</button><button class="' + (S.settings.weekStart === 0 ? 'on' : '') + '" data-action="weekstart" data-v="0">Sunday</button></div>';
+  var withRem = active().filter(function (h) { return h.reminder; });
+  html += '<h2>Reminders</h2><div class="card"><div class="small">Get alerts from your phone\u2019s own Calendar app \u2014 they work even with no internet. Set a reminder time on a habit, then add it to your calendar.</div>' +
+    (withRem.length ? '<button class="btn" data-action="ics-all">📅 Add ' + plural(withRem.length, 'reminder') + ' to my calendar</button>' : '<div class="hint">No habits have a reminder time yet. Edit a habit to add one.</div>') +
+    '<div class="hint">Tip: If you change a reminder time later, delete the old event from your calendar first.</div></div>';
+  var all = S.habits.slice().sort(function (a, b) { return a.order - b.order; });
+  html += '<h2>Manage habits</h2><div class="card" style="padding:4px 16px">' + (all.length ? all.map(function (h) {
+    return '<div class="set-row"' + (h.archived ? ' style="opacity:.6"' : '') + '><span class="h-emoji" style="background:' + h.color + '22">' + esc(h.emoji) + '</span><span class="grow"><b>' + esc(h.name) + '</b><span class="small muted">' + (h.archived ? 'Archived' : esc(h.category + ' \u00b7 ' + freqLabel(h))) + '</span></span>' +
+      (h.archived ? '<button class="sm-btn" data-action="unarchive" data-id="' + h.id + '">Restore</button><button class="sm-btn" data-action="delete-habit" data-id="' + h.id + '" style="color:var(--danger)">Delete</button>'
+        : '<button class="sm-btn" data-action="move" data-id="' + h.id + '" data-n="-1" aria-label="Move up">\u2191</button><button class="sm-btn" data-action="move" data-id="' + h.id + '" data-n="1" aria-label="Move down">\u2193</button><button class="sm-btn" data-action="edit-habit" data-id="' + h.id + '">Edit</button>') + '</div>';
+  }).join('') : '<div class="set-row muted small">No habits yet.</div>') + '</div>';
+  html += '<h2>Backup &amp; restore</h2><div class="card"><div class="small">Your data is stored only on this device. Save a backup file regularly \u2014 especially before changing phones.</div>' +
+    '<div class="btn-row"><button class="btn" data-action="export">⬇️ Backup</button><button class="btn ghost" data-action="import">⬆️ Restore</button></div></div>';
+  html += '<h2>App</h2><div class="card">';
+  if (isStandalone()) html += '<div class="small">✅ Installed \u2014 Sigmagel works fully offline.</div>';
+  else if (deferredPrompt) html += '<div class="small">Install Sigmagel for full-screen, offline use.</div><button class="btn" data-action="install">📲 Install app</button>';
+  else if (isIOS) html += '<div class="small"><b>Install on iPhone / iPad</b></div><ol class="steps"><li>Open this page in <b>Safari</b></li><li>Tap the <b>Share</b> button</li><li>Choose <b>Add to Home Screen</b></li></ol>';
+  else html += '<div class="small"><b>Install on Android / tablet</b></div><ol class="steps"><li>Open your browser menu (\u22ee)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li></ol>';
+  html += '</div>';
+  html += '<button class="btn danger" data-action="reset" style="margin-top:22px">Erase all data</button>';
+  html += '<p class="center small muted" style="margin-top:22px">Sigmagel Habit Tracker \u00b7 v1.0<br>Works offline \u00b7 Your data stays on your device</p>';
+  return html;
+}
+
+/* ---------------- render ---------------- */
+var VIEWS = { today: vToday, stats: vStats, prayer: vPrayer, journal: vJournal, settings: vSettings };
+function render() {
+  applyTheme();
+  var navs = document.querySelectorAll('#nav button');
+  for (var i = 0; i < navs.length; i++) navs[i].classList.toggle('on', navs[i].dataset.tab === tab);
+  view.innerHTML = VIEWS[tab]();
+  var hms = view.querySelectorAll('.hm-wrap'); for (var j = 0; j < hms.length; j++) hms[j].scrollLeft = hms[j].scrollWidth;
+}
+
+/* ---------------- sheets ---------------- */
+var wrap = $('#sheetWrap'), body = $('#sheetBody');
+function showSheet() {
+  wrap.hidden = false; document.body.style.overflow = 'hidden';
+  var hms = body.querySelectorAll('.hm-wrap'); for (var j = 0; j < hms.length; j++) hms[j].scrollLeft = hms[j].scrollWidth;
+  requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add('open'); }); });
+}
+function closeSheet() {
+  wrap.classList.remove('open'); document.body.style.overflow = '';
+  sheetMode = null;
+  setTimeout(function () { if (!sheetMode) { wrap.hidden = true; body.innerHTML = ''; } }, 280);
+}
+function renderSheet() {
+  var f = { detail: sDetail, form: sForm, confirm: sConfirm, prayer: sPrayerEdit, onboard: sOnboard, reminder: sReminder }[sheetMode];
+  if (!f) return;
+  var st = wrap.querySelector('.sheet').scrollTop;
+  body.innerHTML = f();
+  wrap.querySelector('.sheet').scrollTop = st;
+  var hms = body.querySelectorAll('.hm-wrap'); for (var j = 0; j < hms.length; j++) hms[j].scrollLeft = hms[j].scrollWidth;
+}
+function openSheet(mode) { sheetMode = mode; renderSheet(); wrap.querySelector('.sheet').scrollTop = 0; showSheet(); }
+function closeBtn() { return '<button class="icon-btn" data-action="close-sheet" aria-label="Close">\u00d7</button>'; }
+
+/* habit detail */
+function sDetail() {
+  var h = byId(detail.id); if (!h) return '';
+  var s = streaks(h), m = detail.month, me = monthEnd(m), r = rate(h, m, me), total = 0;
+  for (var k in S.logs) if (S.logs[k][h.id] >= (h.target || 1)) total++;
+  var html = '<div class="sheet-head"><div class="row"><span class="h-emoji" style="background:' + h.color + '22;width:52px;height:52px;border-radius:16px;font-size:28px;display:grid;place-items:center">' + esc(h.emoji) + '</span><div><h3>' + esc(h.name) + '</h3><div class="small muted">' + esc(h.category) + ' \u00b7 ' + freqLabel(h) + (h.target > 1 ? ' \u00b7 ' + h.target + '\u00d7 a day' : '') + (h.reminder ? ' \u00b7 ⏰ ' + fmtTime(h.reminder) : '') + '</div></div></div>' + closeBtn() + '</div>';
+  html += '<div class="stat-grid four" style="margin-top:14px"><div class="stat"><div class="v">🔥 ' + s.cur + '</div><div class="k">Current streak (' + s.unit + 's)</div></div><div class="stat"><div class="v">' + s.best + '</div><div class="k">Best streak</div></div>' +
+    '<div class="stat"><div class="v">' + r.pct + '%</div><div class="k">' + MON[m.getMonth()] + '</div></div><div class="stat"><div class="v">' + total + '</div><div class="k">Total completions</div></div></div>';
+  var t = today0(), ts = todayStr(), lead = (m.getDay() - S.settings.weekStart + 7) % 7;
+  var g = weekOrder().map(function (x) { return '<div class="dw">' + DOW[x].slice(0, 2) + '</div>'; }).join('');
+  for (var i = 0; i < lead; i++) g += '<div></div>';
+  for (var d = new Date(m); d <= me; d = addDays(d, 1)) {
+    var ds = fmt(d), c = cnt(h, ds), cls = [];
+    if (d > t) cls.push('fut'); else if (c >= (h.target || 1)) cls.push('done'); else if (c > 0) cls.push('part');
+    if (h.freq.type === 'days' && !isDue(h, d)) cls.push('nd');
+    if (ds === ts) cls.push('tod');
+    g += '<button class="' + cls.join(' ') + '" data-action="cal-toggle" data-ds="' + ds + '">' + d.getDate() + '</button>';
+  }
+  var canNext = new Date(m.getFullYear(), m.getMonth() + 1, 1) <= t;
+  html += '<h2>Calendar</h2><div class="card" style="--cc:' + h.color + ';--cc-soft:' + h.color + '40"><div class="cal-head"><button class="icon-btn" data-action="cal-nav" data-n="-1" aria-label="Previous month">\u2039</button><b>' + MON[m.getMonth()] + ' ' + m.getFullYear() + '</b><button class="icon-btn" data-action="cal-nav" data-n="1" aria-label="Next month"' + (canNext ? '' : ' disabled') + '>\u203a</button></div><div class="cal">' + g + '</div><div class="hint">Tap any past day to mark it done or not done.</div></div>';
+  var hsd = hStart(h);
+  html += '<h2>Last 12 months</h2><div class="card">' + heatmap(function (d) {
+    var ds = fmt(d); if (ds < hsd) return 'nd'; var c = cnt(h, ds), tg = h.target || 1;
+    return c >= tg ? 'l4' : c > 0 ? (c / tg < .5 ? 'l1' : 'l2') : (isDue(h, d) ? 'l0' : 'nd');
+  }, '--hm1:' + h.color + '45;--hm2:' + h.color + '78;--hm3:' + h.color + 'B5;--hm4:' + h.color) + '</div>';
+  if (h.reminder) html += '<button class="btn ghost" data-action="ics-habit" data-id="' + h.id + '">📅 Add reminder to my calendar</button>';
+  html += '<div class="btn-row"><button class="btn" data-action="edit-habit" data-id="' + h.id + '">Edit habit</button><button class="btn ghost" data-action="archive-habit" data-id="' + h.id + '">Archive</button></div>';
+  return html;
+}
+function openHabit(id) { var d = parse(sel); detail = { id: id, month: new Date(d.getFullYear(), d.getMonth(), 1) }; openSheet('detail'); }
+
+/* habit form */
+function openForm(h, tpl) {
+  if (h) form = JSON.parse(JSON.stringify(h));
+  else form = { name: '', emoji: '⭐', color: COLORS[0], category: 'Health', freq: { type: 'daily', days: [1, 2, 3, 4, 5], times: 3 }, target: 1, reminder: '' };
+  if (!form.freq.days) form.freq.days = [1, 2, 3, 4, 5];
+  if (!form.freq.times) form.freq.times = 3;
+  openSheet('form');
+}
+function sForm() {
+  var f = form, isNew = !f.id;
+  var html = '<div class="sheet-head"><h3>' + (isNew ? 'New habit' : 'Edit habit') + '</h3>' + closeBtn() + '</div>';
+  if (isNew) html += '<label class="fl">Quick start</label><div class="chips" style="margin:0 -2px">' + TEMPLATES.map(function (t, i) { return '<button class="chip" data-action="f-tpl" data-i="' + i + '">' + t.emoji + ' ' + esc(t.name) + '</button>'; }).join('') + '</div>';
+  html += '<label class="fl" for="fName">Name</label><input id="fName" class="in" data-input="f-name" maxlength="40" placeholder="e.g. Drink water" value="' + esc(f.name) + '">';
+  html += '<label class="fl">Icon</label><div class="emoji-grid">' + EMOJIS.map(function (e) { return '<button class="' + (f.emoji === e ? 'on' : '') + '" data-action="f-emoji" data-v="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
+    '<div class="row" style="margin-top:8px"><span class="small muted" style="flex:none">Or type any emoji:</span><input class="in" data-input="f-emoji-custom" maxlength="4" style="padding:10px 12px;width:80px;text-align:center;font-size:20px" value="' + (EMOJIS.indexOf(f.emoji) < 0 ? esc(f.emoji) : '') + '"></div>';
+  html += '<label class="fl">Color</label><div class="swatches">' + COLORS.map(function (c) { return '<button class="sw' + (f.color === c ? ' on' : '') + '" style="background:' + c + '" data-action="f-color" data-v="' + c + '" aria-label="Color ' + c + '"></button>'; }).join('') + '</div>';
+  html += '<label class="fl">Category</label><div class="chips" style="margin:0 -2px;flex-wrap:wrap">' + CATEGORIES.map(function (c) { return '<button class="chip' + (f.category === c ? ' on' : '') + '" data-action="f-cat" data-v="' + c + '">' + c + '</button>'; }).join('') + '</div>';
+  html += '<label class="fl">How often</label><div class="seg">' + [['daily', 'Every day'], ['days', 'Specific days'], ['weekly', 'Times a week']].map(function (x) { return '<button class="' + (f.freq.type === x[0] ? 'on' : '') + '" data-action="f-freq" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  if (f.freq.type === 'days') html += '<div class="days">' + weekOrder().map(function (d) { return '<button class="' + (f.freq.days.indexOf(d) > -1 ? 'on' : '') + '" data-action="f-day" data-v="' + d + '">' + DOW[d].slice(0, 2) + '</button>'; }).join('') + '</div>';
+  if (f.freq.type === 'weekly') html += '<div class="stepper"><button data-action="f-times" data-n="-1" aria-label="Less">\u2212</button><div class="v">' + f.freq.times + ' times a week</div><button data-action="f-times" data-n="1" aria-label="More">+</button></div>';
+  html += '<label class="fl">Daily goal</label><div class="stepper" style="margin-top:0"><button data-action="f-target" data-n="-1" aria-label="Less">\u2212</button><div class="v">' + (f.target === 1 ? 'Once a day' : f.target + ' times a day') + '</div><button data-action="f-target" data-n="1" aria-label="More">+</button></div><div class="hint">Use more than 1 for things you count, like glasses of water.</div>';
+  html += '<label class="fl" for="fRem">Reminder time (optional)</label><div class="row"><input id="fRem" type="time" class="in" data-input="f-rem" value="' + esc(f.reminder || '') + '">' + (f.reminder ? '<button class="sm-btn" data-action="f-rem-clear">Clear</button>' : '') + '</div><div class="hint">After saving, you can add this reminder to your phone\u2019s calendar so you get an alert.</div>';
+  html += '<button class="btn" data-action="save-habit" style="margin-top:22px">' + (isNew ? 'Add habit' : 'Save changes') + '</button>';
+  if (!isNew) html += '<button class="btn danger" data-action="delete-habit" data-id="' + f.id + '">Delete habit</button>';
+  return html;
+}
+function saveHabit() {
+  var f = form; f.name = (f.name || '').trim();
+  if (!f.name) { toast('Please give your habit a name'); var n = $('#fName'); if (n) n.focus(); return; }
+  if (f.freq.type === 'days' && !f.freq.days.length) { toast('Pick at least one day'); return; }
+  var isNew = !f.id, old = isNew ? null : byId(f.id);
+  var remChanged = f.reminder && (!old || old.reminder !== f.reminder || JSON.stringify(old.freq) !== JSON.stringify(f.freq));
+  if (isNew) {
+    f.id = 'h' + uid(); f.created = todayStr(); f.archived = false;
+    f.order = S.habits.reduce(function (m, h) { return Math.max(m, h.order || 0); }, 0) + 1;
+    S.habits.push(f);
+  } else { Object.assign(old, f); }
+  save(); render();
+  if (remChanged) { detail = { id: f.id }; openSheet('reminder'); }
+  else { closeSheet(); toast(isNew ? 'Habit added 🌱' : 'Saved'); }
+}
+function sReminder() {
+  var h = byId(detail.id); if (!h) return '';
+  return '<div class="center" style="padding:10px 4px"><div style="font-size:44px">⏰</div><h3 style="margin:8px 0">Get a reminder on your phone?</h3><p class="muted">Add \u201c' + esc(h.name) + '\u201d at ' + fmtTime(h.reminder) + ' to your phone\u2019s calendar. Your phone will alert you \u2014 even offline.</p>' +
+    '<button class="btn" data-action="ics-habit" data-id="' + h.id + '">📅 Add to my calendar</button><button class="btn ghost" data-action="close-sheet">Not now</button></div>';
+}
+
+/* confirm */
+function askConfirm(title, msg, ok, cb) { confirmData = { title: title, msg: msg, ok: ok, cb: cb }; openSheet('confirm'); }
+function sConfirm() {
+  var c = confirmData;
+  return '<div class="center" style="padding:10px 4px"><h3 style="margin:6px 0 8px">' + c.title + '</h3><p class="muted">' + c.msg + '</p><button class="btn red" data-action="confirm-ok">' + c.ok + '</button><button class="btn ghost" data-action="close-sheet">Cancel</button></div>';
+}
+
+/* prayer edit */
+function sPrayerEdit() {
+  var html = '<div class="sheet-head"><h3>Edit prayers</h3>' + closeBtn() + '</div><p class="small muted">Rename, add or remove items. Your history is kept for items you keep.</p>';
+  html += pEdit.map(function (it, i) { return '<div class="edit-item"><input class="in" data-input="p-item" data-i="' + i + '" maxlength="30" value="' + esc(it.name) + '"><button class="sm-btn" data-action="p-del" data-i="' + i + '" aria-label="Remove" style="padding:12px 14px">\u00d7</button></div>'; }).join('');
+  html += '<button class="btn ghost" data-action="p-add">+ Add item</button>';
+  html += '<label class="fl">Or replace with a preset</label><div class="chips" style="margin:0 -2px;flex-wrap:wrap">' + PRAYER_PRESETS.filter(function (p) { return p.id !== 'custom'; }).map(function (p) { return '<button class="chip" data-action="p-use" data-id="' + p.id + '">' + p.emoji + ' ' + p.title + '</button>'; }).join('') + '</div>';
+  html += '<button class="btn" data-action="p-save" style="margin-top:22px">Save</button>';
+  return html;
+}
+
+/* onboarding */
+function sOnboard() {
+  return '<img class="welcome-logo" src="icons/icon-192.png" alt=""><div class="center"><div class="eyebrow">Welcome to</div><h3 style="font-size:28px">Sigmagel</h3><p class="muted" style="margin:8px 0 0">Your calm, simple habit tracker. Works offline, and your data stays on your device.</p></div>' +
+    '<label class="fl">What should we call you?</label><input class="in" data-input="onb-name" maxlength="24" placeholder="Your name (optional)" value="' + esc(onbName) + '">' +
+    '<label class="fl">Pick a few habits to start</label><div class="tpl-list">' + TEMPLATES.slice(0, 12).map(function (t, i) { return '<button class="tpl' + (onbSel.indexOf(i) > -1 ? ' on' : '') + '" data-action="onb-tpl" data-i="' + i + '"><span>' + t.emoji + '</span><span>' + esc(t.name) + '</span></button>'; }).join('') + '</div>' +
+    '<div class="hint">You can add, edit or remove habits anytime.</div><button class="btn" data-action="onb-start" style="margin-top:18px">Let\u2019s begin \u2728</button>';
+}
+function habitFromTpl(t, order) {
+  return { id: 'h' + uid(), name: t.name, emoji: t.emoji, color: t.color, category: t.category, freq: { type: 'daily', days: [1, 2, 3, 4, 5], times: 3 }, target: t.target || 1, reminder: '', created: todayStr(), archived: false, order: order };
+}
+
+/* ---------------- files: backup & calendar ---------------- */
+function download(name, text, mime) {
+  var blob = new Blob([text], { type: mime });
+  try {
+    var file = new File([blob], name, { type: mime });
+    if ((isIOS || /Android/i.test(navigator.userAgent)) && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: name }).catch(function (e) { if (e && e.name !== 'AbortError') plainDownload(name, blob); });
+    }
+  } catch (e) {}
+  plainDownload(name, blob);
+}
+function plainDownload(name, blob) {
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+}
+function icsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+function makeICS(list) {
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sigmagel//Habit Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Sigmagel Habits'];
+  list.forEach(function (h) {
+    var d = today0();
+    if (h.freq.type === 'days') { for (var i = 0; i < 7 && h.freq.days.indexOf(d.getDay()) < 0; i++) d = addDays(d, 1); }
+    var p = h.reminder.split(':');
+    var rr = h.freq.type === 'days' ? 'RRULE:FREQ=WEEKLY;BYDAY=' + h.freq.days.map(function (x) { return ICS_DAYS[x]; }).join(',') : 'RRULE:FREQ=DAILY';
+    L.push('BEGIN:VEVENT', 'UID:' + h.id + '-' + uid() + '@sigmagel', 'DTSTAMP:' + stamp,
+      'DTSTART:' + fmt(d).replace(/-/g, '') + 'T' + p[0] + p[1] + '00', 'DURATION:PT10M', rr,
+      'SUMMARY:' + icsEsc(h.emoji + ' ' + h.name), 'DESCRIPTION:' + icsEsc('Time for your habit! Open Sigmagel and check it off.'),
+      'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(h.name), 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.join('\r\n');
+}
+function addToCalendar(list) {
+  if (!list.length) return;
+  var text = makeICS(list);
+  if (isIOS) {
+    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(text);
+    var w = window.open(url, '_blank'); if (!w) location.href = url;
+  } else {
+    plainDownload('sigmagel-reminders.ics', new Blob([text], { type: 'text/calendar' }));
+    toast('Open the downloaded file to add it to your calendar');
+  }
+}
+function exportData() {
+  var data = JSON.stringify({ app: 'sigmagel', version: 1, exported: new Date().toISOString(), data: S }, null, 1);
+  download('sigmagel-backup-' + todayStr() + '.json', data, 'application/json');
+}
+$('#importFile').addEventListener('change', function (e) {
+  var file = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var j = JSON.parse(rd.result), d = j && j.data ? j.data : j;
+      if (!d || !Array.isArray(d.habits)) throw new Error('bad');
+      askConfirm('Restore this backup?', 'This replaces everything currently in the app with the backup from ' + (j.exported ? longDate(new Date(j.exported)) : 'the file') + '.', 'Restore', function () {
+        S = merge(d); S.settings.onboarded = true; save(); sel = todayStr(); render(); toast('Backup restored ✅');
+      });
+    } catch (err) { toast('That file is not a Sigmagel backup'); }
+  };
+  rd.readAsText(file);
+});
+
+/* ---------------- feedback ---------------- */
+var toastT;
+function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2400); }
+function buzz() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+function celebrate() {
+  var cols = COLORS.concat(['#F2C94C', '#EB8F8F']);
+  for (var i = 0; i < 36; i++) {
+    var c = document.createElement('i'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+    c.style.animationDelay = Math.random() * .4 + 's'; c.style.animationDuration = 1.3 + Math.random() * .9 + 's';
+    document.body.appendChild(c); setTimeout(function (el) { return function () { el.remove(); }; }(c), 2600);
+  }
+}
+
+/* ---------------- actions ---------------- */
+var ACT = {
+  tab: function (el) { tab = el.dataset.tab; window.scrollTo(0, 0); render(); },
+  day: function (el) { var d = addDays(parse(sel), +el.dataset.n); if (fmt(d) > todayStr()) return; sel = fmt(d); render(); },
+  'goto-today': function () { sel = todayStr(); render(); },
+  'goto-date': function (el) { sel = el.dataset.ds; window.scrollTo(0, 0); render(); },
+  filter: function (el) { filter = el.dataset.v; render(); },
+  tick: function (el) {
+    var h = byId(el.dataset.id); if (!h) return;
+    var t = h.target || 1, c = cnt(h, sel), before = dayScore(sel);
+    if (c >= t) setCount(h, sel, 0); else { setCount(h, sel, t > 1 ? c + 1 : t); buzz(); }
+    render();
+    var after = dayScore(sel);
+    if (after.due && after.dn === after.due && before.dn !== before.due) { celebrate(); toast('🎉 All habits done! Wonderful.'); }
+  },
+  dec: function (el) { var h = byId(el.dataset.id); if (h) { setCount(h, sel, cnt(h, sel) - 1); render(); } },
+  'open-habit': function (el) { openHabit(el.dataset.id); },
+  'add-habit': function () { openForm(); },
+  'edit-habit': function (el) { var h = byId(el.dataset.id); if (h) openForm(h); },
+  'close-sheet': closeSheet,
+  'cal-nav': function (el) { var m = detail.month; detail.month = new Date(m.getFullYear(), m.getMonth() + (+el.dataset.n), 1); renderSheet(); },
+  'cal-toggle': function (el) {
+    var h = byId(detail.id), ds = el.dataset.ds; if (!h || ds > todayStr()) return;
+    setCount(h, ds, done(h, ds) ? 0 : (h.target || 1)); buzz(); renderSheet(); render();
+  },
+  'archive-habit': function (el) { var h = byId(el.dataset.id); if (!h) return; h.archived = true; save(); closeSheet(); render(); toast('Archived. Restore it anytime in Settings.'); },
+  unarchive: function (el) { var h = byId(el.dataset.id); if (!h) return; h.archived = false; save(); render(); toast('Habit restored'); },
+  'delete-habit': function (el) {
+    var id = el.dataset.id, h = byId(id); if (!h) return;
+    askConfirm('Delete \u201c' + esc(h.name) + '\u201d?', 'This permanently removes the habit and all of its history. This can\u2019t be undone.', 'Delete', function () {
+      S.habits = S.habits.filter(function (x) { return x.id !== id; });
+      for (var k in S.logs) { delete S.logs[k][id]; if (!Object.keys(S.logs[k]).length) delete S.logs[k]; }
+      save(); render(); toast('Habit deleted');
+    });
+  },
+  'confirm-ok': function () { var cb = confirmData && confirmData.cb; closeSheet(); if (cb) cb(); },
+  move: function (el) {
+    var list = active(), i = list.findIndex(function (h) { return h.id === el.dataset.id; }), j = i + (+el.dataset.n);
+    if (i < 0 || j < 0 || j >= list.length) return;
+    var a = list[i].order; list[i].order = list[j].order; list[j].order = a;
+    if (list[i].order === list[j].order) list[i].order += +el.dataset.n;
+    save(); render();
+  },
+  'f-tpl': function (el) { var t = TEMPLATES[+el.dataset.i]; form.name = t.name; form.emoji = t.emoji; form.color = t.color; form.category = t.category; form.target = t.target || 1; renderSheet(); },
+  'f-emoji': function (el) { form.emoji = el.dataset.v; renderSheet(); },
+  'f-color': function (el) { form.color = el.dataset.v; renderSheet(); },
+  'f-cat': function (el) { form.category = el.dataset.v; renderSheet(); },
+  'f-freq': function (el) { form.freq.type = el.dataset.v; renderSheet(); },
+  'f-day': function (el) { var d = +el.dataset.v, a = form.freq.days, i = a.indexOf(d); if (i > -1) a.splice(i, 1); else a.push(d); renderSheet(); },
+  'f-times': function (el) { form.freq.times = Math.max(1, Math.min(6, form.freq.times + (+el.dataset.n))); renderSheet(); },
+  'f-target': function (el) { form.target = Math.max(1, Math.min(30, (form.target || 1) + (+el.dataset.n))); renderSheet(); },
+  'f-rem-clear': function () { form.reminder = ''; renderSheet(); },
+  'save-habit': saveHabit,
+  'ics-habit': function (el) { var h = byId(el.dataset.id); if (h && h.reminder) { addToCalendar([h]); if (sheetMode === 'reminder') closeSheet(); } },
+  'ics-all': function () { addToCalendar(active().filter(function (h) { return h.reminder; })); },
+  'stats-range': function (el) { statsRange = el.dataset.v; render(); },
+  'p-preset': function (el) {
+    var p = PRAYER_PRESETS.filter(function (x) { return x.id === el.dataset.id; })[0];
+    S.prayer.items = p.items.map(function (n) { return { id: 'p' + uid(), name: n }; });
+    if (!S.prayer.since) S.prayer.since = todayStr();
+    save(); render();
+    if (p.id === 'custom') ACT['p-edit']();
+  },
+  'p-tick': function (el) {
+    var id = el.dataset.id, l = S.prayer.logs[sel] || (S.prayer.logs[sel] = {}), was = pDayCount(sel);
+    if (l[id]) delete l[id]; else { l[id] = 1; buzz(); }
+    if (!Object.keys(l).length) delete S.prayer.logs[sel];
+    save(); render();
+    if (pDayCount(sel) === S.prayer.items.length && was !== S.prayer.items.length) { celebrate(); toast('All prayers complete 🤍'); }
+  },
+  'p-edit': function () { pEdit = S.prayer.items.map(function (x) { return { id: x.id, name: x.name }; }); openSheet('prayer'); },
+  'p-del': function (el) { pEdit.splice(+el.dataset.i, 1); renderSheet(); },
+  'p-add': function () { pEdit.push({ id: 'p' + uid(), name: '' }); renderSheet(); var ins = body.querySelectorAll('[data-input="p-item"]'); if (ins.length) ins[ins.length - 1].focus(); },
+  'p-use': function (el) { var p = PRAYER_PRESETS.filter(function (x) { return x.id === el.dataset.id; })[0]; pEdit = p.items.map(function (n) { return { id: 'p' + uid(), name: n }; }); renderSheet(); },
+  'p-save': function () {
+    var items = pEdit.map(function (x) { return { id: x.id, name: (x.name || '').trim() }; }).filter(function (x) { return x.name; });
+    S.prayer.items = items; save(); closeSheet(); render(); toast(items.length ? 'Saved' : 'Prayer list cleared');
+  },
+  mood: function (el) {
+    var v = +el.dataset.v, j = S.journal[sel] || (S.journal[sel] = {});
+    j.mood = j.mood === v ? undefined : v; if (!j.mood && !j.note) delete S.journal[sel];
+    save(); render(); buzz();
+  },
+  theme: function (el) { S.settings.theme = el.dataset.v; save(); render(); },
+  weekstart: function (el) { S.settings.weekStart = +el.dataset.v; save(); render(); },
+  export: exportData,
+  import: function () { $('#importFile').click(); },
+  reset: function () {
+    askConfirm('Erase all data?', 'All habits, history, prayers and journal entries on this device will be deleted. Save a backup first if you might want them later.', 'Erase everything', function () {
+      S = defaults(); save(); sel = todayStr(); tab = 'today'; render(); startOnboarding();
+    });
+  },
+  install: function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(function () { deferredPrompt = null; render(); });
+  },
+  'hide-install': function () { S.settings.installHintHidden = true; save(); render(); },
+  'onb-tpl': function (el) { var i = +el.dataset.i, k = onbSel.indexOf(i); if (k > -1) onbSel.splice(k, 1); else onbSel.push(i); renderSheet(); },
+  'onb-start': function () {
+    onbSel.sort(function (a, b) { return a - b; }).forEach(function (i, n) { S.habits.push(habitFromTpl(TEMPLATES[i], n + 1)); });
+    S.settings.name = onbName.trim(); S.settings.onboarded = true; save(); closeSheet(); render();
+    toast(onbSel.length ? 'You\u2019re all set! 🌱' : 'Tap + to add your first habit');
+  }
+};
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-action]'); if (!el || el.disabled) return;
+  var fn = ACT[el.dataset.action]; if (fn) fn(el, e);
+});
+var noteT;
+document.addEventListener('input', function (e) {
+  var el = e.target, k = el.dataset.input; if (!k) return;
+  if (k === 'f-name') form.name = el.value;
+  else if (k === 'f-rem') form.reminder = el.value;
+  else if (k === 'f-emoji-custom') { var v = el.value.trim(); if (v) { form.emoji = v; var on = body.querySelector('.emoji-grid .on'); if (on) on.classList.remove('on'); } }
+  else if (k === 'name') { S.settings.name = el.value; save(); }
+  else if (k === 'onb-name') onbName = el.value;
+  else if (k === 'p-item') pEdit[+el.dataset.i].name = el.value;
+  else if (k === 'note') {
+    var ds = sel; clearTimeout(noteT);
+    noteT = setTimeout(function () {
+      var j = S.journal[ds] || (S.journal[ds] = {}); j.note = el.value;
+      if (!j.note && !j.mood) delete S.journal[ds];
+      save(); var s = $('#savedNote'); if (s) s.textContent = 'Saved ✓';
+    }, 400);
+  }
+});
+document.addEventListener('change', function (e) { if (e.target.dataset.input === 'f-rem') { form.reminder = e.target.value; renderSheet(); } });
+
+/* ---------------- lifecycle ---------------- */
+function startOnboarding() { if (!S.settings.onboarded && !S.habits.length) { onbSel = [0, 3, 4]; onbName = ''; openSheet('onboard'); } }
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) return;
+  var t = todayStr();
+  if (t !== lastToday) { if (sel === lastToday) sel = t; lastToday = t; memo = {}; render(); }
+});
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; if (tab === 'today' || tab === 'settings') render(); });
+window.addEventListener('appinstalled', function () { deferredPrompt = null; toast('Sigmagel installed 🎉'); render(); });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+render();
+startOnboarding();
+})();
+</script>
+</body>
+</html>
